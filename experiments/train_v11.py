@@ -1,4 +1,4 @@
-"""Reproduce v1.1 from frozen v1.0 partitions. No API access."""
+"""Train with account and host history using the original data split."""
 
 import os
 

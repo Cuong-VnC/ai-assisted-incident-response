@@ -1,4 +1,4 @@
-"""Prospective signals and evaluation on attributed five-minute windows."""
+"""Build v1.2 features and count Red Team sessions covered by alerts."""
 
 from collections import defaultdict
 

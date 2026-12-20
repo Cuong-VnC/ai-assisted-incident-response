@@ -13,7 +13,7 @@ FILE = ROOT / "results/v12/evaluation.json"
 VERSIONS = {
     "v11": "v1.1 gốc",
     "same": "v1.1 cùng cách chọn ngưỡng",
-    "expanded": "Đổi tập học v1.1",
+    "expanded": "v1.1 mở rộng tập học",
     "v12": "v1.2 mặc định",
     "wide": "v1.2 · 1/10.000",
     "recall": "v1.2 · 1/1.000",
@@ -63,7 +63,7 @@ def overview(d):
         c = d["changes_sessions"]
         note(
             "Thay đổi theo phiên",
-            f"Tìm thêm {c['added']} · Mất {c['lost']} · Cùng tìm thấy {c['both']} · Cùng bỏ sót {c['missed']}",
+            f"Chỉ v1.2 phát hiện {c['added']} · Chỉ v1.1 phát hiện {c['lost']} · Cùng tìm thấy {c['both']} · Cùng bỏ sót {c['missed']}",
         )
     with card("review12"):
         section("Tối đa 14 lượt xem mỗi ngày")
@@ -86,9 +86,9 @@ def overview(d):
 
 def hosts(d):
     with card("new12"):
-        section("Máy chưa xuất hiện trong 8 ngày đầu")
+        section("Máy mới sau 8 ngày đầu")
         table(
-            ["Bản", "Dương", "Phát hiện", "Phiên trúng", "Cảnh báo nền", "FPR nền"],
+            ["Bản", "Có nhãn", "Phát hiện", "Phiên phát hiện", "Cảnh báo nền", "FPR nền"],
             [
                 [
                     VERSIONS[k],
@@ -104,8 +104,8 @@ def hosts(d):
         )
         hosts = [f"C{h}" for h, row in d["by_host"].items() if not row["known"]]
         note(
-            "Giới hạn của tập máy mới",
-            f"Chỉ {', '.join(hosts)} có nhãn dương. Chưa đủ mẫu để đánh giá trên mạng khác.",
+            f"Máy mới có nhãn Red Team ({len(hosts)})",
+            f"Chỉ có thể đánh giá Recall trên {', '.join(hosts)}.",
             True,
         )
     with card("exclude12"):
@@ -113,7 +113,7 @@ def hosts(d):
         table(
             [
                 "Máy bị loại",
-                "Dương",
+                "Có nhãn",
                 "v1.1 tìm thấy",
                 "v1.2 tìm thấy",
                 "Phiên v1.1",
@@ -134,11 +134,11 @@ def hosts(d):
                 for a, b in [(v["v11"], v["v12"])]
             ],
         )
-        st.caption("Mỗi hàng loại một máy khỏi cả tập học và tập chọn ngưỡng.")
+        st.caption("Mỗi lần huấn luyện, một máy được loại khỏi cả tập học và tập chọn ngưỡng.")
     with card("source12"):
         section("Mô hình chính theo máy")
         table(
-            ["Máy", "Đã gặp", "Dương", "v1.1", "v1.2"],
+            ["Máy", "Đã gặp", "Có nhãn", "v1.1", "v1.2"],
             [
                 [
                     f"C{h}",
@@ -156,7 +156,7 @@ def session_view(d):
     with card("session12"):
         section("Phát hiện theo phiên")
         table(
-            ["Bản", "Phiên trúng", "Recall", "Bỏ sót", "Trung vị trễ", "P90 trễ"],
+            ["Bản", "Phiên phát hiện", "Recall", "Bỏ sót", "Độ trễ trung vị", "Độ trễ P90"],
             [
                 [
                     VERSIONS[k],
@@ -176,7 +176,7 @@ def session_view(d):
     groups = {
         "Tất cả": None,
         "Tìm thêm": (False, True),
-        "Mất phát hiện": (True, False),
+        "Chỉ v1.1 phát hiện": (True, False),
         "Cùng trúng": (True, True),
         "Cùng bỏ sót": (False, False),
     }
@@ -209,7 +209,7 @@ def session_view(d):
                 for s in rows[10 * (page - 1) : 10 * page]
             ],
         )
-        st.caption("— Bỏ sót. Một cảnh báo có thể bao phủ nhiều phiên.")
+        st.caption("Dấu gạch ngang chỉ phiên bị bỏ sót. Một cảnh báo có thể trùng nhiều phiên.")
 
 
 def controls(d):
@@ -304,7 +304,7 @@ def replay(d):
         ("Đổi máy nguồn", int(x["switched"])),
         ("Đích mới với tài khoản", int(x["new_user_dst"])),
     )
-    st.caption("Điểm xếp hạng trên từng máy trong 5 phút.")
+    st.caption("Mỗi điểm ứng với 5 phút hoạt động của một máy nguồn.")
 
 
 def display():

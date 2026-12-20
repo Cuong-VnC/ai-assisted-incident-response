@@ -1,36 +1,36 @@
-# HS-001 | Tác vụ bị xóa sau một giây
+# HS-001 · Tác vụ T01 tồn tại một giây
 
-**Giữ mức ưu tiên cao. Chưa đủ bằng chứng để kết luận tác vụ đã chạy.**
+**Ưu tiên cao. Chưa xác định được T01 có chạy hay không.**
 
-Trong tám sự kiện Windows mẫu, có năm sự kiện sinh cảnh báo. Tôi chọn phân tích ba bản ghi trên PC-01 vì chúng giúp trả lời câu hỏi tác vụ T01 đã tồn tại trong bao lâu.
+Trong [danh sách cảnh báo](../examples/demo/alerts.json), tôi thấy một tác vụ ẩn được tạo với quyền SYSTEM. Khi tìm tên tác vụ trong [nhật ký Windows](../examples/demo/events.json), tôi thấy thêm bản ghi xóa tác vụ ngay sau đó. Bản ghi này không tạo cảnh báo.
 
-## Ba bản ghi tôi dùng
+## Ba bản ghi trên PC-01
 
-Thời gian dưới đây tính theo UTC, ngày 12/01/2026. Máy, tài khoản và phiên đã được thay bằng mã PC-01, U01 và S01.
+Dữ liệu mô phỏng ngày 12/01/2026, giờ UTC. Trong ứng dụng, U01 là tài khoản tạo tác vụ, S01 là phiên đăng nhập và T01 là tên thay thế cho `\LAB_Demo_Inventory`.
 
-| Giờ | Mã log | Event ID | Quan sát |
+| Giờ | Mã | Event ID | Nội dung |
 |---|---|---:|---|
 | 09:00:01.1234567 | E1 | 1102 | Nhật ký Security bị xóa. |
-| 09:00:02.1234567 | E2 | 4698 | T01 được tạo. Quy tắc khớp với cấu hình ẩn và tài khoản SYSTEM. |
+| 09:00:02.1234567 | E2 | 4698 | T01 được tạo với cấu hình ẩn và tài khoản thực thi là SYSTEM. |
 | 09:00:03.1234567 | E3 | 4699 | Tác vụ cùng tên bị xóa. |
 
-Nếu chỉ đọc [danh sách cảnh báo](../examples/demo/alerts.json), tôi sẽ bỏ qua E3. Khi mở [nhật ký gốc](../examples/demo/events.json), tôi thấy E3 trùng máy, tài khoản, phiên và tên tác vụ với E2. Hai mốc cách nhau đúng một giây.
+E2 và E3 trùng máy, tài khoản, mã phiên `0x1234` và tên tác vụ. Hai mốc cách nhau đúng một giây. E1 xảy ra trước đó, nhưng ba bản ghi này chưa cho biết lý do xóa nhật ký.
 
-Ba giây sau E3, cùng máy có thay đổi Registry ở E6. Bản ghi này thiếu mã phiên đăng nhập. Tôi giữ nó ở hồ sơ riêng vì thời gian gần nhau chưa đủ để quy hai hoạt động cho cùng một phiên.
+Lúc 09:00:06, máy có thêm một thay đổi Registry (E6). Tôi mở **Diễn biến → Cùng máy** để kiểm tra. E6 thiếu mã phiên nên tôi giữ cảnh báo đó ở hồ sơ HS-002.
 
-## Vì sao vẫn cần kiểm tra
+## Quyết định
 
-[Kết quả tra cứu IOC](../examples/demo/enriched_alerts.json) ghi nhận E1 không có IOC, còn E2 bị hạn chế tra cứu. Cả hai đều thiếu điểm. Tôi giữ mức ưu tiên cao của E1.
+Tôi giữ mức ưu tiên cao vì hai cảnh báo trong hồ sơ cùng ở mức này, gồm xóa nhật ký (E1) và nội dung PowerShell đáng ngờ (E5). [Kết quả đối chiếu IOC](../examples/demo/enriched_alerts.json) cho biết E1 không có IOC, còn E2 bị hạn chế tra cứu. Ô điểm trống ở đây không có nghĩa là 0 điểm.
 
-Một tác vụ bảo trì cũng có thể được tạo rồi xóa ngay. Tôi sẽ đối chiếu phiếu thay đổi của ca trực, lịch sử Task Scheduler và nhật ký tạo tiến trình trong khoảng thời gian trên. Nếu không có thay đổi được phê duyệt, tôi sẽ chuyển hồ sơ cho người phụ trách máy để xác minh. Đây là dữ liệu mô phỏng. Tôi không thực hiện cô lập máy.
+Một tác vụ kiểm kê theo lịch bảo trì cũng có thể được tạo rồi xóa ngay. Tôi sẽ kiểm tra phiếu thay đổi, lịch sử Task Scheduler và nhật ký tạo tiến trình quanh 09:00 UTC. Nếu không có lịch bảo trì tương ứng, tôi sẽ chuyển hồ sơ cho người phụ trách PC-01 để xác minh.
 
-## Thử bỏ E3 khỏi báo cáo
+## Kiểm tra bản xuất
 
-Tôi dùng cùng một kịch bản duyệt trên cơ sở dữ liệu tạm rồi xuất hai lần. [Bản có E3](HS-001.md) ghi thời gian tồn tại của T01. [Bản bỏ E3](HS-001-without-E3.md) chỉ còn bằng chứng tạo tác vụ và xóa nhật ký. Nhận định về một giây bị loại vì thiếu nguồn dẫn.
+Tôi duyệt cùng hai nhận định rồi xuất báo cáo hai lần. [Bản đủ ba sự kiện](HS-001.md) ghi thời gian tồn tại của T01. Khi [bỏ E3](HS-001-without-E3.md), dòng tạo tác vụ vẫn còn, nhưng câu khẳng định T01 bị xóa sau một giây biến mất vì thiếu bằng chứng.
 
-Chạy `python -m tools.replay_case` để tạo lại hai tệp trong `local/replay/`. [Bài kiểm thử](../tests/test_reports.py) so sánh toàn bộ nội dung với bản đã lưu.
+![Xem trước báo cáo với E1, E2 và E3](../docs/images/report.png)
 
-![Báo cáo từ giao diện điều tra](../screenshots/05-bao-cao.png)
+Chạy `python -m tools.replay_case` để tạo lại hai tệp trong `local/replay/`. [Bài kiểm thử](../tests/test_reports.py) so sánh từng bản với tệp trong thư mục này. Ảnh chụp giao diện ở bước chờ duyệt hồ sơ. Tập lệnh chỉ duyệt nhận định nên giữ trạng thái hồ sơ là **Mới**.
 
 ## Mã đối chiếu trong dữ liệu mẫu
 

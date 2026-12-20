@@ -1,53 +1,41 @@
-# AI-Assisted Incident Response
+# Ca trực · Windows incident investigation
 
-I built **Ca trực** to follow a Windows alert from the first log entry to a short incident report. I also tested how many labelled events would reach an analyst reviewing up to 14 alerts a day.
+I built Ca trực to investigate Windows alerts and write incident reports from the original logs. It runs locally with Python, SQLite and Streamlit.
 
-[Project report](REPORT.md) · [Điều tra HS-001 bằng tiếng Việt](reports/README.md) · [Detection results](reports/benchmark.md)
+In [case HS-001](REPORT.md), a rule flagged the creation of a hidden scheduled task. The Windows Security log recorded its deletion one second later. That second event never appeared in the alert list. Neither record tells us whether the task ran.
 
-Python 3.11 · SQLite · Streamlit · scikit-learn
+[Investigation report](REPORT.md) · [Phân tích ba bản ghi](reports/README.md) · [Kết quả thử nghiệm ML](reports/benchmark.md)
 
-## A task that lasted one second
+![Case queue with the task creation and deletion one second apart](docs/images/queue.png)
 
-In the [sample case](examples/demo/), Windows logged the creation of a scheduled task at 09:00:02 and its deletion at 09:00:03. Only the first event triggered a rule. I found the second by looking at nearby events from the same logon session. The two records tell me how long the task existed. I still need evidence that it ran.
+## Run the sample
 
-You can check what happens to that finding when the deletion record is missing. Compare the [three-event export](reports/HS-001.md) with the [two-event export](reports/HS-001-without-E3.md).
-
-![Windows case queue with the timeline and IOC assessments for HS-001](screenshots/01-hang-doi.png)
-
-## Run locally
-
-Use Python 3.11 in a virtual environment. On Windows, `.\start.ps1` creates the environment and starts the app. For a manual install, run the following from the repository root.
+Use Python 3.11. On Windows, run `.\start.ps1` to create a virtual environment and start the app. To install manually, activate a virtual environment and run these commands from the repository root.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open [Ca trực](http://127.0.0.1:8503). The interface is in Vietnamese. The sample, saved models and report export work offline after installation.
+Open [Ca trực](http://127.0.0.1:8503). The interface is in Vietnamese. The [eight sample events](examples/demo/events.json) are synthetic. The sample runs offline after installation.
 
-1. Search for `4699`, open **HS-001** and compare E2 and E3 under **Diễn biến**.
-2. Check **Cảnh báo và IOC**. The lookup for E2 was restricted, so its IOC score is missing.
-3. In **Nhận định**, select **Từ nhật ký → Gửi duyệt**. Review each draft against the log and record a decision under **Xử lý**.
-4. In **Báo cáo**, export E1–E3 as Markdown. Remove E3 to see which finding drops out.
+1. Search for `4699` in **Hàng đợi**. Click **Mở** on HS-001.
+2. Compare E2 and E3 in **Diễn biến**, then check which one appears in **Cảnh báo và IOC**.
+3. Under **Nhận định**, choose **Từ nhật ký** and **Gửi duyệt**. Approve the two factual findings.
+4. In **Báo cáo**, select E1, E2 and E3. Remove E3 and check which sentence disappears.
+
+[Export with E3](reports/HS-001.md) · [Export without E3](reports/HS-001-without-E3.md)
 
 ## Detection experiment
 
-Under **Đánh giá ML**, I compared a failed-login rule, Isolation Forest and Extra Trees using [LANL authentication logs](https://csr.lanl.gov/data/cyber1/). The Windows sample is synthetic and stays separate from this experiment.
+I used [LANL authentication logs](https://csr.lanl.gov/data/cyber1/) to compare a failed-login rule, Isolation Forest and Extra Trees. Each model ranks five minutes of activity on one source machine. This experiment runs separately from the Windows investigation.
 
-With the daily review limit, v1.2 put **46 labelled windows in 215 selections**, up from 20 in 208 for v1.1. Both default models missed every labelled window on the one new machine with positive labels. [What went wrong](REPORT.md#what-changed-when-i-left-one-machine-out) · [Reproduce the experiment](docs/Reproduce.md)
+With a limit of 14 reviews per day, the v1.2 shortlist included 46 labelled windows out of 215, up from 20 out of 208 for v1.1. Both models missed all four labelled windows on C22409, the only new machine with Red Team labels. See the [breakdown by machine](REPORT.md#results-by-machine).
 
-## Tests
+## Data and setup
 
-```sh
-python -m pip install -r requirements-dev.txt
-python -m pytest -q -rs
-python -m tools.replay_case
-```
+- [Windows Threat Hunting](https://github.com/Cuong-VnC/windows-threat-hunting) supplies the event and alert files. [Automated Threat Intelligence](https://github.com/Cuong-VnC/automated-threat-intelligence) supplies optional IOC assessments. See the [source notice](docs/Project1-NOTICE.txt) and [license](docs/Project1-LICENSE.txt).
+- The app stores case decisions in `local/cases.sqlite`. Keep this database, private logs and API keys out of Git.
+- Offline drafts use templates. To try Gemini, set `GEMINI_API_KEY` in the process environment. Review the outgoing fields before approving a request. The app records proposed actions without running them.
 
-The replay writes both reports to `local/replay/` using an in-memory database. The browser test, `python tools/browser_check.py`, requires Edge on Windows. One integration test uses local outputs from the two related projects and skips when they are absent.
-
-## Data and privacy
-
-- [Windows Threat Hunting](https://github.com/Cuong-VnC/windows-threat-hunting) supplies the events and alerts. [Automated Threat Intelligence](https://github.com/Cuong-VnC/automated-threat-intelligence) supplies the optional IOC assessments. See the [source notice](docs/Project1-NOTICE.txt) and [upstream license](docs/Project1-LICENSE.txt).
-- Keep the local SQLite database, raw logs and API keys private. The app is designed for a single local user.
-- Offline drafts use templates. Gemini is optional. Set `GEMINI_API_KEY` in the process environment and review the outgoing data before sending. The API tests use mocked responses. Proposed containment actions are recorded only.
+[Run the tests and reproduce the experiments](docs/Reproduce.md)

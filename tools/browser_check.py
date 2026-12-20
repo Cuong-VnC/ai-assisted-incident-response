@@ -142,7 +142,7 @@ def test_site(base, tmp):
             page.locator("input[type=file]").nth(1).set_input_files(
                 str(folder / "enriched_alerts.json")
             )
-            wait("Đã khớp bằng chứng.")
+            wait("Đã kiểm tra các tệp.")
             click("Nhập và mở hàng đợi")
             wait("Hàng đợi điều tra")
             click("Đánh giá ML")
@@ -209,7 +209,7 @@ def test_site(base, tmp):
                     click("Tải kết quả JSON")
                 assert down.value.path().stat().st_size > 500
             else:
-                wait("Đang chuẩn bị dữ liệu")
+                wait("Chưa có kết quả đánh giá")
             assert not external, external
             print("PASS offline UI and downloads", flush=True)
         except Exception:

@@ -1,4 +1,4 @@
-"""Train and score the predeclared v1.2 comparison. No changes to v1.1 artifacts."""
+"""Train the v1.2 models and score the same test windows as v1.1."""
 
 import os
 

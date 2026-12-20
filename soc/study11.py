@@ -42,7 +42,9 @@ def overview(data, audit):
             ],
         )
         d = data["delta"]
-        st.caption(f"Tìm thêm {d['added']} · Mất {d['lost']} · Cùng bỏ sót {d['missed']}")
+        st.caption(
+            f"Chỉ v1.1 phát hiện {d['added']} · Chỉ v1.0 phát hiện {d['lost']} · Cùng bỏ sót {d['missed']}"
+        )
         if audit:
             hosts = audit["by_machine"]
             found = [k for k, v in hosts.items() if v["new"]]
@@ -53,7 +55,7 @@ def overview(data, audit):
                     True,
                 )
     with card("days11"):
-        section("Số cửa sổ dương phát hiện theo ngày")
+        section("Số cửa sổ khớp nhãn theo ngày")
         block(
             '<div class="mini"><span style="color:#56789b">● v1.0</span> &nbsp; <span style="color:#007767">● v1.1</span></div>'
         )
@@ -73,7 +75,7 @@ def overview(data, audit):
     with card("budget11"):
         section("Tối đa 14 lượt rà soát mỗi ngày")
         table(
-            ["Mô hình", "Lượt xem", "Trùng nhãn dương", "Cảnh báo cả kỳ"],
+            ["Mô hình", "Lượt xem", "Khớp nhãn", "Cảnh báo cả kỳ"],
             [
                 [
                     LABELS[k],
@@ -113,12 +115,12 @@ def controls(data, audit):
         st.caption("Chọn ngưỡng ngày 9–12 · Kiểm thử ngày 13–30 · Tối đa 14 lượt/ngày")
         if audit:
             note(
-                "Giới hạn của các số đếm",
+                "Các mẫu có cùng đặc trưng",
                 f"{audit['same_as_background']}/{audit['n_positive']} cửa sổ dương có đặc trưng v1.0 giống hệt ít nhất một cửa sổ nền.",
             )
     with card("hosts11"):
         if audit:
-            section("Phát hiện theo máy mang nhãn dương")
+            section("Kết quả theo máy có nhãn Red Team")
             table(
                 ["Máy", "Dương khi học", "Dương kiểm thử", "v1.0", "v1.1"],
                 [
@@ -160,7 +162,7 @@ def controls(data, audit):
 def example(data):
     choices = {
         "added": "Tìm thêm",
-        "lost": "Bị mất",
+        "lost": "Chỉ v1.0 phát hiện",
         "both": "Cùng phát hiện",
         "missed": "Cùng bỏ sót",
         "background": "Cảnh báo trên nền",
@@ -181,7 +183,7 @@ def example(data):
     x = dict(zip(data["train"]["names"], item["x"], strict=True))
     a, b = st.columns(2)
     with a, card("local11"):
-        section("Đối chiếu điểm", chip("Dương đã biết" if item["label"] else "Nền", "blue"))
+        section("Đối chiếu điểm", chip("Có nhãn Red Team" if item["label"] else "Nền", "blue"))
         table(
             ["Bản", "Điểm", "Ngưỡng", "Kết quả"],
             [
@@ -212,7 +214,7 @@ def example(data):
                 for key, label in [
                     ("Sự kiện", "Tất cả sự kiện"),
                     ("Thất bại", "Lần thất bại"),
-                    ("remote", "Xác thực tài khoản U sang máy khác"),
+                    ("remote", "Xác thực người dùng trên máy khác"),
                     ("new_user_src", "Tài khoản mới trên máy nguồn"),
                     ("new_user_dst", "Đích mới của tài khoản"),
                     ("new_src_dst", "Đích mới của máy"),

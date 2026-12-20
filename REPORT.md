@@ -1,66 +1,64 @@
-# Project 3 | From a Windows alert to an incident report
+# Investigating a short-lived scheduled task
 
-[Case exports](reports/) · [Detection experiments](reports/benchmark.md) · [Source code](soc/)
+**HS-001 · High priority · Execution unconfirmed**
 
-The question I wanted to answer was simple. If a scheduled task appears and disappears within a second, what can I actually put in the incident report?
+On 12 January 2026, the Security log on PC-01 recorded a log clear, a scheduled task creation and a deletion in three consecutive seconds. The [sample](examples/demo/) contains eight synthetic events. I focused on the three that establish the sequence.
 
-## The Windows case
-
-I imported eight synthetic events and five rule matches from [Project 1](examples/demo/alerts.json). The [correlation code](soc/cases.py) grouped four alerts into HS-001. The fifth went into a separate case. These are the three records I kept for the handoff.
-
-| 12 Jan 2026, UTC | Record | What I could verify |
+| Time (UTC) | Record | Evidence |
 |---|---|---|
-| 09:00:01.1234567 | E1 / 1102 | The Security log was cleared. |
-| 09:00:02.1234567 | E2 / 4698 | Task T01 was created. The rule flagged a hidden task configured to run as SYSTEM. |
-| 09:00:03.1234567 | E3 / 4699 | T01 was deleted one second later. This record had no alert of its own. |
+| 09:00:01 | E1 · 1102 | The Security log was cleared. |
+| 09:00:02 | E2 · 4698 | A hidden task named `\LAB_Demo_Inventory` was registered to run as SYSTEM. |
+| 09:00:03 | E3 · 4699 | A task with the same name was deleted. |
 
-![Event 4698 in the case timeline](screenshots/02-dieu-tra.png)
+The table shows whole seconds. All three [timestamps](examples/demo/events.json) have the same fractional part. The app displays the task as T01.
 
-I grouped alerts by host, user and logon session, with a 15-minute limit from the first alert. For each alert I also checked the surrounding five minutes on either side. This second step brought E3 into the timeline. E2 and E3 shared the same task name and logon session.
+## How I linked E3 to the alert
 
-The Registry change at 09:00:06 was easy to misread. It happened on the same computer only three seconds after E3. The [event](examples/demo/events.json) lacked a logon session ID, so I kept it out of the finding. Matching on time and host alone would have grouped it with the task.
+The [five alerts](examples/demo/alerts.json) include E2 but omit E3. I grouped alerts by machine, account and logon session, starting a new case after 15 minutes or at a session boundary. Four alerts landed in HS-001. To find nearby activity, I also checked events within five minutes of each alert.
 
-### Decision and handoff
+E2 and E3 share a machine, account, logon ID (`0x1234`) and task name. The Registry change three seconds later (E6) shares the machine but has no logon ID. The [correlation code](soc/cases.py) keeps E6 visible under **Cùng máy** and assigns its alert to HS-002. Including every event from the same machine would have tied that change to the session without evidence.
 
-I kept the high priority from E1. The [Project 2 assessments](examples/demo/enriched_alerts.json) showed no IOC for E1 and a restricted lookup for E2. Neither gave me a score that would justify changing the priority.
+![Task T01 and the Windows event that created it](docs/images/investigation.png)
 
-A temporary maintenance task could explain the short lifetime. I would ask the endpoint owner for the approved change record, Task Scheduler operational log and process creation records for that interval. Without those records, I would leave execution unconfirmed. No endpoint action was taken.
+## What I would hand over
 
-## Checking the report
+I kept HS-001 at high priority. Both the log clear (E1) and a PowerShell rule match (E5) carried that severity. The [IOC results](examples/demo/enriched_alerts.json) gave no indicator for E1 and a restricted lookup for E2. A missing score gave me no reason to lower the priority.
 
-I tested the export twice with identical review decisions.
+I would check the change ticket for an inventory job and request Task Scheduler history and process creation logs for PC-01 around 09:00 UTC. A maintenance job could also leave a short-lived task. I would need a run record or a matching process before reporting execution. I took no action on the endpoint.
 
-| Selected records | Result |
+## What survives the export
+
+I approved the two factual drafts and rejected the suggested follow-up in a [repeatable test](tools/replay_case.py). Then I changed only the evidence selection.
+
+| Evidence included | Finding in the exported file |
 |---|---|
-| [E1, E2 and E3](reports/HS-001.md) | The report cites E2 and E3 for the one-second lifetime. |
-| [E1 and E2](reports/HS-001-without-E3.md) | Creation is still visible. The deletion and lifetime claim disappear. |
+| [E1, E2, E3](reports/HS-001.md) | T01 was created and deleted one second later. |
+| [E1, E2](reports/HS-001-without-E3.md) | Creation remains in the timeline. The sentence about the one-second lifetime disappears. |
 
-The [replay](tools/replay_case.py) uses fixed choices on a disposable database. It accepts the two factual drafts and rejects the follow-up draft. The [test](tests/test_reports.py) compares the regenerated text with both published files. The analyst can make different decisions in the app.
+The [exporter](soc/review.py) includes an approved finding only when all its cited records are selected. The [regression test](tests/test_reports.py) checks the text of both files.
 
-The optional Gemini integration checks whether a draft cites an event in the case. A valid citation can still lead to a wrong conclusion. For example, E2 is a valid source for task creation but cannot establish execution. That is why [review and approval](soc/review.py) are separate from draft generation. I tested request approval and invalid references with mocked responses. I did not measure live Gemini accuracy or analyst time saved.
+I also tested the optional Gemini request and citation checks with mocked responses. A valid event ID can still support the wrong claim. E2 proves registration, for example, but says nothing about a successful run. The reviewer has to check that distinction. I did not evaluate live Gemini responses.
 
-## Would the detector help during a shift?
+## Results by machine
 
-I used [LANL authentication data](https://csr.lanl.gov/data/cyber1/) for this question. The Windows case above has no LANL score. Each model input represents five minutes of activity on one source machine.
+For a separate ranking experiment, I grouped LANL authentication events by source machine in five-minute windows. A rule requiring ten failures across at least three destinations missed all 180 labelled test windows. [119 had no failures](results/diagnostics.json). I then tested whether account and machine history could help rank the queue.
 
-The first rule required at least ten failed authentications across three destinations. Of the 180 labelled test windows, [119 had no failures and none reached ten](results/diagnostics.json). Combining the rule with Isolation Forest added 2,247 background alerts without catching another labelled window.
-
-I added account and machine history and compared the highest-ranked alerts under a limit of 14 reviews per day. The cap is a lab assumption. The figures below come from ranking each completed day.
-
-| Measure | v1.1 | v1.2 |
+| Days 13–30 | v1.1 | v1.2 |
 |---|---:|---:|
-| Labelled windows found | 79/180 | 128/180 |
+| Labelled windows detected | 79/180 | 128/180 |
 | Precision across all alerts | 12.21% | 11.27% |
-| Labelled windows in the daily shortlist | 20/208 | 46/215 |
+| Labelled windows among up to 14 reviews per day | 20/208 | 46/215 |
 
-The shortlist improved while precision across the full queue fell. Reporting just one of those numbers would hide the trade-off.
+The daily shortlist improved even as precision across the full queue fell. To see where the gains came from, I split the [v1.2 results](results/v12/evaluation.json) by source.
 
-## What changed when I left one machine out
+| Source | Seen on days 1–8 | Labelled windows detected | Sessions detected |
+|---|---|---:|---:|
+| C17693 | Yes | 127/163 | 138/169 |
+| C19932 | Yes | 1/13 | 1/11 |
+| C22409 | No | 0/4 | 0/3 |
 
-At first, 139 of 183 sessions detected looked promising. Then I checked the [breakdown by machine](results/v12/evaluation.json). **138 of the 139 detections came from C17693.** When I excluded that source from training and threshold selection, the same approach detected only 5 of its 169 sessions.
+A session groups Red Team events for the same account and source until a gap of at least 15 minutes. Several sessions can share a window. **138 of 139 detected sessions came from C17693.** When I removed that source from training and threshold selection, detection on it fell to 5 of 169 sessions.
 
-I also tested the earlier 53 features on the larger training sample. They achieved 20.01% F1 against 19.45% for the 109-feature model. The extra features reduced background alerts but also missed more labelled activity.
+I would test the ranking on more unseen machines before using it to prioritise a shift. I would also repeat the simpler 53-feature model on the larger training set. It scored 20.01% F1 here, slightly above the 109-feature model at 19.45%.
 
-My main takeaway was to check where the detections came from before comparing overall scores. I would use the ranking for a review exercise and test on more independent machines before relying on it for response decisions.
-
-[Full comparison and limitations](reports/benchmark.md) · [Reproduction steps](docs/Reproduce.md)
+[Detailed comparison in Vietnamese](reports/benchmark.md) · [Reproduction steps](docs/Reproduce.md)

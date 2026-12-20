@@ -206,7 +206,7 @@ def reasoning(db, c, key):
                 type="primary",
                 disabled=not approved or not enabled or readonly,
             ):
-                check(actor.strip(), "Điền người rà soát.")
+                check(actor.strip(), "Nhập tên người duyệt.")
                 result = rev.ask(db, c, token)
                 rev.add(db, c, result, actor, rev.MODEL, token)
                 success("Đã nhận bản nháp.")
@@ -339,7 +339,7 @@ def reporting(db, c):
         ready = sum(
             item["state"] == "accepted" and set(item["refs"]) <= included for item in records
         )
-        st.caption(f"{ready} nhận định đủ dẫn chứng đã duyệt")
+        st.caption(f"{ready} nhận định đã duyệt có đủ bằng chứng")
         body = rev.report(db, c, selected, include)
         if st.download_button(
             "Tải báo cáo .md",
@@ -424,15 +424,15 @@ def study(data):
     )
     if not data:
         note(
-            "Đang chuẩn bị dữ liệu",
-            "Số liệu chỉ xuất hiện khi thí nghiệm đã hoàn thành.",
+            "Chưa có kết quả đánh giá",
+            "Kiểm tra tệp results/evaluation.json.",
         )
         return
     metrics = data["metrics"]
     hybrid = metrics["hybrid"]
     stats(
         ("Cửa sổ kiểm thử", number(hybrid["n"])),
-        ("Dương đã biết", number(hybrid["tp"] + hybrid["fn"])),
+        ("Có nhãn Red Team", number(hybrid["tp"] + hybrid["fn"])),
         ("ML tìm thêm", number(data["extra"]["gained"]), "green"),
         ("Cảnh báo nền thêm", number(data["extra"]["load"])),
     )
@@ -469,7 +469,7 @@ def study(data):
                 ],
             )
             note(
-                "Ngân sách 5 cảnh báo trên 1.000 cửa sổ nền",
+                "Tối đa 5 cảnh báo trên 1.000 cửa sổ nền",
                 "Ưu tiên Recall, sau đó giảm cảnh báo nền.",
             )
             st.caption("Điểm bất thường không phải xác suất tấn công.")
@@ -493,7 +493,7 @@ def study(data):
         with card("sample"):
             section(
                 f"Máy C{v['host']}",
-                chip("Dương đã biết" if v["label"] else "Nền tham chiếu"),
+                chip("Có nhãn Red Team" if v["label"] else "Nền tham chiếu"),
             )
             details(
                 [
@@ -531,7 +531,7 @@ def study(data):
             )
             details(
                 [
-                    ("Mẫu nền học", number(data["train"])),
+                    ("Mẫu nền huấn luyện", number(data["train"])),
                     ("Dòng nhãn ghép được", f"{data['matched']} / {data['tags']}"),
                     ("Khớp nhiều dòng", data["multiple"]),
                     ("Phiên vượt ranh giới", number(data["sessions"])),
@@ -562,7 +562,9 @@ def study(data):
                     for k, name in names.items()
                 ],
             )
-            st.caption("Quy tắc ≥10 lần lỗi trên ≥3 máy đích. Kết hợp = quy tắc hoặc mô hình.")
+            st.caption(
+                "Quy tắc cần ≥10 lần xác thực thất bại trên ≥3 máy đích. Kết hợp lấy cảnh báo từ cả hai nguồn, bỏ trùng."
+            )
         st.download_button(
             "Tải kết quả JSON",
             json.dumps(data, ensure_ascii=False, indent=2),

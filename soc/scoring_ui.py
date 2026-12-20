@@ -19,7 +19,7 @@ def scoring(data):
             users = a.number_input("Tài khoản khác nhau", 0, 1000000, 2)
             types = b.number_input("Kiểu đăng nhập", 0, 1000000, 2)
             bad = a.number_input("Đích có thất bại", 0, 1000000, 1)
-            peak = b.number_input("Số lần lớn nhất tới một đích", 0, 1000000, 11)
+            peak = b.number_input("Số lượt xác thực cao nhất tại một máy đích", 0, 1000000, 11)
             submit = st.form_submit_button("Chạy mô hình", type="primary")
         if submit:
             total = ok + failed + unknown
@@ -58,6 +58,6 @@ def scoring(data):
             )
             note(
                 "Cần xem xét" if detected or rule else "Chưa có tín hiệu",
-                "So với nền xác thực LANL.",
+                "Ngưỡng được chọn từ dữ liệu xác thực LANL.",
                 detected or rule,
             )

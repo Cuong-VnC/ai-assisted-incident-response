@@ -1,20 +1,26 @@
-# Thử nghiệm trên log xác thực LANL
+# Xếp hạng cảnh báo trên log xác thực LANL
 
-Tôi muốn biết mô hình có đưa được nhiều trường hợp đáng kiểm tra lên đầu hàng đợi hay không. Tôi lấy số cảnh báo trung bình mỗi ngày của quy tắc trên tập hiệu chỉnh rồi làm tròn xuống, được [14 lượt xem mỗi ngày](../results/audit.json). Tôi giữ mức đó khi so sánh các cách xếp hạng.
+Nếu mỗi ngày chỉ kiểm tra được 14 cảnh báo thì có bao nhiêu cảnh báo khớp nhãn Red Team? Tôi lấy giới hạn này từ số cảnh báo trung bình mỗi ngày của quy tắc trên tập hiệu chỉnh, làm tròn xuống. Mỗi ngày, tôi chỉ xếp hạng những mẫu vượt ngưỡng. Có ngày danh sách ngắn hơn 14 mục.
 
-## Dữ liệu và cách tính
+| Kết quả trong 18 ngày | v1.1 | v1.2 |
+|---|---:|---:|
+| Cảnh báo được chọn để xem | 208 | 215 |
+| Trong đó khớp nhãn | 20 | 46 |
+| Tỷ lệ khớp trong danh sách đã chọn | 9,62% | 21,40% |
 
-Tôi dùng [bộ dữ liệu LANL](https://csr.lanl.gov/data/cyber1/) cho phần này. Bộ log dài 58 ngày nhưng tệp nhãn Red Team kết thúc trong ngày 30. Tôi dùng 30 ngày đầu và giữ nguyên ngày 13–30 để so sánh các bản. Vì đã phân tích giai đoạn này ở v1.0, đây là phép so sánh hồi cứu.
+Nếu xem toàn bộ hàng đợi thì kết quả lại khác. Tỷ lệ khớp giảm từ 12,21% xuống 11,27%. Phiên bản mới đưa được nhiều mẫu có nhãn lên đầu danh sách, đồng thời tạo thêm 440 cảnh báo trên những mẫu chưa có nhãn.
 
-- Mỗi mẫu gom hoạt động của một máy nguồn trong 5 phút. Trong 23.165.650 mẫu kiểm thử, 180 mẫu khớp nhãn Red Team.
-- Một cảnh báo nền là cảnh báo trên mẫu chưa có nhãn dương. Khi tính Precision và F1, tôi tạm tính những cảnh báo này là FP. Chưa có người xác minh từng trường hợp.
-- Khi đếm phiên, tôi ghép các sự kiện cùng tài khoản và máy nguồn, tách phiên nếu cách nhau từ 15 phút. Một cảnh báo chỉ được tính trúng ở cửa sổ chứa sự kiện đúng máy. Nhiều phiên có thể trùng cửa sổ.
+## Cách chia dữ liệu
+
+[Bộ log LANL](https://csr.lanl.gov/data/cyber1/) kéo dài 58 ngày. Tệp nhãn Red Team dừng ở ngày 30 nên tôi dùng 30 ngày đầu. Các phiên bản cùng được đánh giá trên ngày 13–30. Tôi đã xem kết quả của giai đoạn này từ v1.0, vì vậy cần một tập dữ liệu khác để kiểm tra khả năng áp dụng cho mạng mới.
+
+Mỗi mẫu gồm 5 phút hoạt động của một máy nguồn. Trong [23.165.650 mẫu kiểm thử](../results/v12/audit.json), chỉ 180 mẫu khớp nhãn. Tôi gọi phần còn lại là nền. Khi tính Precision và F1, mỗi cảnh báo trên nền được tính là một dương tính giả (FP). Tôi chưa xác minh từng cảnh báo đó.
 
 ## Vì sao quy tắc bỏ sót cả 180 mẫu?
 
-Quy tắc yêu cầu ít nhất 10 lần xác thực thất bại trên từ 3 máy đích. [Kiểm tra lại log](../results/diagnostics.json) cho thấy 119 mẫu dương không có lần thất bại nào. Cả 180 đều dưới ngưỡng 10.
+Quy tắc yêu cầu ít nhất 10 lần xác thực thất bại trên ít nhất 3 máy đích. [119 mẫu có nhãn](../results/diagnostics.json) không có lần thất bại nào. Cả 180 mẫu đều dưới ngưỡng 10.
 
-| Phương pháp | Mẫu trúng | Cảnh báo nền | Precision | Recall | F1 |
+| Phương pháp | Mẫu khớp nhãn | Cảnh báo nền | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
 | Quy tắc | 0 | 3.565 | 0% | 0% | 0% |
 | Isolation Forest | 5 | 66.135 | 0,0076% | 2,78% | 0,0151% |
@@ -22,33 +28,33 @@ Quy tắc yêu cầu ít nhất 10 lần xác thực thất bại trên từ 3 m
 | Extra Trees v1.1 | 79 | 568 | 12,21% | 43,89% | 19,11% |
 | Extra Trees v1.2 | 128 | 1.008 | 11,27% | 71,11% | 19,45% |
 
-Ghép quy tắc với Isolation Forest tạo thêm 2.247 cảnh báo nền nhưng vẫn chỉ tìm được 5 mẫu dương. Tôi kiểm tra lại 11 đặc trưng đầu vào. [155/180 mẫu dương](../results/v11/audit.json) có giá trị giống hệt ít nhất một mẫu nền. Chỉ đổi ngưỡng sẽ không tách được những mẫu trùng điểm này.
+Khi ghép thêm quy tắc vào Isolation Forest, số cảnh báo nền tăng 2.247 nhưng số mẫu phát hiện vẫn là 5. Tôi kiểm tra 11 đặc trưng ban đầu và thấy [155/180 mẫu có nhãn](../results/v11/audit.json) trùng toàn bộ giá trị với ít nhất một mẫu nền. Thay đổi ngưỡng không thể tách hai mẫu có cùng điểm.
 
-Ở v1.1, tôi bổ sung lịch sử quan hệ giữa tài khoản, máy nguồn và máy đích. Chẳng hạn, C17693 ở ngày 13, khoảng 99, chỉ có ba sự kiện. Hai lượt liên hệ tới đích mới đối với tài khoản. v1.0 bỏ sót, v1.1 phát cảnh báo. Ngược lại, cả năm mẫu mà v1.0 phát hiện đều bị v1.1 bỏ sót.
+Vì vậy tôi bổ sung lịch sử đăng nhập của tài khoản trên từng máy. Ví dụ, trong [cửa sổ thứ 99 của ngày 13](../results/v11/evaluation.json) (`examples.added[0]`), máy C17693 có ba lượt xác thực. Hai lượt đến máy đích mà tài khoản chưa từng truy cập trong phần log trước đó. v1.1 phát hiện mẫu này, nhưng lại bỏ sót cả năm mẫu mà v1.0 đã tìm thấy.
 
-## Tăng dữ liệu hay tăng số đặc trưng?
+## Tăng dữ liệu hay thêm đặc trưng?
 
-Tập học mở rộng từ 100.000 mẫu nền và 41 mẫu dương lên 298.000 mẫu nền và 147 mẫu dương. Cả 106 mẫu dương bổ sung đều đến từ C17693.
+Tôi tăng tập huấn luyện từ 100.000 mẫu nền và 41 mẫu có nhãn lên 298.000 mẫu nền và 147 mẫu có nhãn. Trong đó, [140/147 mẫu có nhãn](../results/v12/evaluation.json) thuộc riêng C17693. Để so sánh các phương án dưới đây, tôi dùng chung cách chọn ngưỡng. Vì vậy hàng đầu tiên khác kết quả v1.1 với ngưỡng gốc ở đầu báo cáo.
 
-| Thử nghiệm cùng cách chọn ngưỡng | Mẫu trúng | Cảnh báo nền | F1 | Khớp nhãn trong số lượt xem |
+| Phương án | Mẫu khớp nhãn | Cảnh báo nền | F1 | Khớp nhãn trong số lượt xem |
 |---|---:|---:|---:|---:|
 | v1.1 chọn lại ngưỡng | 127 | 1.782 | 12,16% | 20/235 |
 | 53 đặc trưng cũ, tập học mở rộng | 163 | 1.286 | 20,01% | 51/223 |
 | v1.2 với 109 đặc trưng | 128 | 1.008 | 19,45% | 46/215 |
 
-Cách học cũ trên tập mở rộng tìm thêm 35 mẫu dương so với v1.2, đổi lại có thêm 278 cảnh báo nền. Đây là phương án tôi muốn kiểm tra thêm trên dữ liệu độc lập. Tôi giữ nguyên ngưỡng v1.2 đã chọn trước khi chấm tập kiểm thử.
+Trên tập huấn luyện mở rộng, mô hình 53 đặc trưng tìm thêm 35 mẫu có nhãn so với v1.2 và tạo thêm 278 cảnh báo nền. Nếu lặp lại thí nghiệm trên dữ liệu khác, tôi sẽ giữ mô hình đơn giản này để so sánh.
 
-Với ngưỡng gốc của từng phiên bản, số lượt khớp nhãn trong danh sách ưu tiên tăng từ 20/208 lên 46/215. Hai kết quả này tương ứng 9,62% và 21,40%. Trong khi đó, Precision trên toàn bộ hàng đợi giảm từ 12,21% xuống 11,27%. Danh sách ngắn có ích hơn trong phép thử này, nhưng điều đó không có nghĩa mọi cảnh báo đều chính xác hơn.
+## Kết quả phụ thuộc vào máy nào?
 
-## Thử trên máy chưa gặp
+Trong 411 dòng nhãn ở giai đoạn kiểm thử, 2 dòng không khớp log và 24 dòng trùng. Tôi gom 385 sự kiện còn lại thành 183 phiên theo tài khoản và máy nguồn. Hai sự kiện cách nhau từ 15 phút thuộc hai phiên khác nhau. Một cảnh báo được tính cho phiên nếu trùng máy và trùng cửa sổ chứa sự kiện có nhãn. Nhiều phiên có thể nằm trong một cửa sổ.
 
-Trong 411 dòng nhãn của giai đoạn kiểm thử, tôi loại 2 dòng không khớp và 24 dòng trùng. Còn 385 sự kiện thuộc 183 phiên. v1.1 tìm thấy 74 phiên. v1.2 tìm thấy 139, trong đó 138 thuộc C17693. Khi loại C17693 khỏi tập học và tập chọn ngưỡng, v1.2 chỉ còn tìm được 5/169 phiên của máy này, so với 22/169 của v1.1.
+v1.1 phát hiện 74 phiên. v1.2 phát hiện 139 phiên, trong đó **138 phiên thuộc C17693**. Tôi huấn luyện lại sau khi loại máy này khỏi cả tập học và tập chọn ngưỡng. Trên 169 phiên của C17693, v1.2 chỉ còn phát hiện 5 phiên, còn v1.1 phát hiện 22 phiên.
 
-Chỉ một máy mới có nhãn dương là C22409. Với ngưỡng mặc định, hai bản cùng bỏ sót cả 4 mẫu thuộc 3 phiên. Khi tăng độ nhạy, v1.2 tìm đủ 3 phiên nhưng phát sinh 6.338 cảnh báo nền trong nhóm máy mới. Nếu chỉ xem 1.000 mẫu có điểm cao nhất trong nhóm, cả hai bản đều không trúng phiên nào.
+![Kết quả trên máy mới và khi huấn luyện lại sau khi bỏ từng máy](../docs/images/held-out-hosts.png)
 
-![Kết quả khi lần lượt bỏ từng máy nguồn khỏi tập học](../screenshots/v12-may-moi.png)
+Trong nhóm máy chưa xuất hiện ở 8 ngày đầu, chỉ C22409 có nhãn Red Team. Cả hai mô hình mặc định đều bỏ sót 4 cửa sổ thuộc 3 phiên của máy này. Khi hạ ngưỡng, v1.2 phát hiện 3/4 cửa sổ, đủ để bao phủ cả 3 phiên, kèm theo 6.338 cảnh báo nền.
 
-Tôi chỉ dùng điểm để xếp thứ tự xem xét trong bài thực hành. Cần thêm máy nguồn có nhãn và một giai đoạn kiểm thử mới trước khi đề xuất tự động phản ứng.
+Tôi kiểm tra thêm [thứ hạng của bốn cửa sổ](../results/v12/budget.json). Cửa sổ đầu tiên có nhãn đứng thứ 2.190 ở v1.1 và thứ 3.290 ở v1.2. Nếu chỉ xem 1.000 mẫu điểm cao nhất của nhóm máy mới trong cả kỳ thì vẫn bỏ sót cả ba phiên.
 
 ## Dữ liệu đối chiếu
 

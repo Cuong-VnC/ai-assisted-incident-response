@@ -78,7 +78,7 @@ def describe(e):
 
 def source_set(s):
     result = {(x["source_id"], x["sha256"].lower(), x["synthetic"]) for x in s}
-    check(len(result) == len({x[0] for x in result}) == len(s), "Mã nguồn lặp.")
+    check(len(result) == len({x[0] for x in result}) == len(s), "Trùng mã nguồn dữ liệu.")
     return result
 
 
@@ -98,7 +98,7 @@ def validate(files):
             SCHEMA, format_checker=jsonschema.FormatChecker()
         ).validate(a)
     except jsonschema.ValidationError as exc:
-        raise ValueError("Sai schema Project 1 tại " + exc.json_path) from None
+        raise ValueError("Cấu trúc alerts.json không hợp lệ tại " + exc.json_path) from None
     check(
         m["schema_version"] == ev["schema_version"] == "1.0"
         and m["state"] == "complete"
@@ -169,18 +169,18 @@ def validate(files):
                 extra["run_status"],
             )
             == ("enriched-1.0", "1.0", "project1", "complete"),
-            "Bản Project 2 chưa hoàn tất hoặc sai phiên bản.",
+            "Tệp đánh giá IOC chưa hoàn tất hoặc sai phiên bản.",
         )
         check(
             extra["source_run_id"] == a["run_id"] and source_set(extra["sources"]) == sources,
-            "Sai đợt bổ sung.",
+            "Tệp đánh giá IOC thuộc lần chạy hoặc nguồn dữ liệu khác.",
         )
         ids = {r["alert_id"] for r in extra["alerts"]}
         check(
             len(ids) == extra["count"] == len(extra["alerts"])
             and ids <= keys.keys()
             and (extra["scope"] == "filtered" or (extra["scope"] == "all" and ids == keys.keys())),
-            "Phạm vi Project 2 không khớp.",
+            "Danh sách cảnh báo trong tệp IOC không khớp với alerts.json.",
         )
         for r in extra["alerts"]:
             a0 = keys[r["alert_id"]]
@@ -190,7 +190,7 @@ def validate(files):
                     for k in ("event_id", "rule_id", "timestamp", "synthetic", "level")
                 )
                 and sorted(r["evidence_ids"]) == sorted(a0["evidence_ids"]),
-                "Sai bằng chứng của Project 2.",
+                "Thông tin cảnh báo hoặc bằng chứng trong tệp IOC không khớp.",
             )
             score = r["assessment"]["score"]
             check(

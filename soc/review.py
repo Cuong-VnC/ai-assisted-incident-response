@@ -158,7 +158,7 @@ def drafts(db, c):
     out.append(
         dict(
             kind=KINDS[0],
-            body=f"{e['description']} lúc {e['stamp'][11:19]} UTC trên {e['host']}.",
+            body=f"{e['host']} ghi nhận sự kiện “{e['description']}” lúc {e['stamp'][11:19]} UTC.",
             refs=[tag(e)],
         )
     )
@@ -268,11 +268,11 @@ def report(db, c, selected, include_decision=False):
         "",
         "Nhật ký Windows mẫu" if c["synthetic"] else "Nhật ký Windows",
         "",
-        f"Ưu tiên {LEVELS[c['priority']]} · {c['status']} · Thời gian UTC",
+        f"Ưu tiên {LEVELS[c['priority']].lower()} · {c['status']}",
         "",
         "## Diễn biến",
         "",
-        "| Mã | Thời điểm | Máy | Event ID | Sự kiện |",
+        "| Mã | Thời điểm (UTC) | Máy | Event ID | Sự kiện |",
         "|---|---|---|---:|---|",
     ]
     for e in events:

@@ -9,6 +9,18 @@ from soc.inference import score
 from soc.intake import demo, ingest
 
 
+def test_local_markdown_links():
+    pages = [ROOT / "README.md", ROOT / "REPORT.md"]
+    for folder in ("docs", "reports"):
+        pages.extend((ROOT / folder).glob("*.md"))
+    for page in pages:
+        for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf8")):
+            path = link.split("#", 1)[0]
+            if path and "://" not in path:
+                target = (page.parent / path).resolve()
+                assert target.is_relative_to(ROOT) and target.exists(), (page.name, link)
+
+
 def test_documented_commands_have_sources():
     guide = (ROOT / "docs/Reproduce.md").read_text(encoding="utf8")
     commands = re.findall(r"^python -m ((?:experiments|tools)\.[a-z0-9_]+)$", guide, re.M)

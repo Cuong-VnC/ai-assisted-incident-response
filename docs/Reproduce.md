@@ -1,4 +1,4 @@
-# Running the checks
+# Running the tests
 
 From the repository root, activate a Python 3.11 virtual environment and install the development packages.
 
@@ -8,9 +8,21 @@ python -m pytest -q -rs
 python -m tools.replay_case
 ```
 
-The last command generates two reports under `local/replay/`. Compare them with the [published examples](../reports/README.md). The tests check both files, the evidence links, the saved model scores and the experiment summaries. One optional test needs the two related projects. On Windows, `python tools/browser_check.py` uses Edge and a temporary database. It writes captures to `local/screenshots/`.
+The replay writes two reports to `local/replay/`. The [export test](../tests/test_reports.py) compares them with the [published examples](../reports/README.md). Only the three-event version should mention the one-second interval. Other tests check evidence links, model scores and experiment totals.
 
-The optional integration test reads the latest validation run and the demo under `../windows-threat-hunting/reports/runs` and the matching `../automated-threat-intelligence/reports/project1.enriched_alerts.json`. Set `PROJECT1_RUNS` if the Windows runs are elsewhere.
+On Windows, run `python tools/browser_check.py` to test the interface and downloads in Edge. It uses a temporary database and writes screenshots to `local/screenshots/`.
+
+## Testing imports from the other projects
+
+The [integration test](../tests/test_cases.py) skips when these local files are missing.
+
+| Input | Default location |
+|---|---|
+| Sample run | `../windows-threat-hunting/reports/runs/portfolio-release-demo/` |
+| Validation cases | Latest `validation-*` directory under the same `runs/` folder |
+| IOC assessments | `../automated-threat-intelligence/reports/project1.enriched_alerts.json` |
+
+Set `PROJECT1_RUNS` to the directory containing both Windows runs if you keep them elsewhere.
 
 ## Rebuilding the models
 
@@ -45,6 +57,6 @@ python -m experiments.verify_v12
 python -m experiments.budget_v12
 ```
 
-The last command compares the same number of top-ranked windows on previously unseen sources. It does not change the thresholds. Compare the output with [budget.json](../results/v12/budget.json).
+The last command ranks windows from previously unseen sources across all 18 test days and writes [budget.json](../results/v12/budget.json). Check `review.1000.sessions` for each version. Both values should be zero. This comparison uses the top 1,000 windows for the whole period, independently of the daily review limit.
 
 [Baseline protocol](protocol.md) · [v1.1 protocol](protocol-v11.md) · [v1.2 protocol](protocol-v12.md) · [Results](../reports/benchmark.md)

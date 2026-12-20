@@ -17,7 +17,7 @@ def assessment(alert):
         "restricted": "Hạn chế tra cứu",
         "no_ioc": "Không có IOC",
         None: "Chưa bổ sung",
-        "unavailable": "Nguồn lỗi",
+        "unavailable": "Chưa có dữ liệu",
         "unknown": "Chưa rõ",
     }.get(alert["state"], "Chưa có điểm")
 
@@ -91,10 +91,12 @@ def preview(db, c):
             st.caption(f"Còn {len(events) - 7} sự kiện trong hồ sơ")
     with right, card("join"):
         section("Cảnh báo và IOC")
-        table(["Log", "ATT&CK", "Mức gốc", "IOC"], [r[:4] for r in alert_rows(alerts, events)[:6]])
+        table(
+            ["Mã log", "ATT&CK", "Mức gốc", "IOC"], [r[:4] for r in alert_rows(alerts, events)[:6]]
+        )
         linked = sum(a["state"] is not None for a in alerts)
-        if linked:
-            st.caption(f"Đã ghép {linked}/{len(alerts)} đánh giá từ Project 2")
+        if 0 < linked < len(alerts):
+            st.caption(f"Còn {len(alerts) - linked} cảnh báo chưa đối chiếu IOC.")
         if len(alerts) > 6:
             st.caption(f"Còn {len(alerts) - 6} cảnh báo")
         findings = review.findings(db, c)

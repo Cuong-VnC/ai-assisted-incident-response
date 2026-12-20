@@ -1,4 +1,4 @@
-"""Ca trực · Project 3 v1.2"""
+"""Ca trực – Windows alert triage."""
 
 import sqlite3
 
@@ -57,7 +57,7 @@ def sidebar(db):
             "SELECT a.id,b.run_ref,e.mode FROM analyses a JOIN batches b ON b.id=a.batch LEFT JOIN enrichments e ON e.analysis=a.id ORDER BY a.rowid DESC",
         )
         names = {
-            a["id"]: ("Mẫu Windows" if a["run_ref"] == "portfolio-release-demo" else a["run_ref"])
+            a["id"]: ("Windows mẫu" if a["run_ref"] == "portfolio-release-demo" else a["run_ref"])
             + (" · " + a["id"][:5] if len(available) > 1 else "")
             for a in available
         }
@@ -93,7 +93,7 @@ def inbox(db, cs):
                     "Threat Intelligence",
                     f"{nr}/{na} cảnh báo được bổ sung" if batch["mode"] else "Chưa nhập",
                 ),
-                ("Tương quan", "Phiên đăng nhập · 15 phút"),
+                ("Ghép cảnh báo", "Cùng máy, tài khoản và phiên · 15 phút"),
             ]
         )
         st.dataframe(
@@ -128,7 +128,10 @@ def imports(db):
         if data:
             try:
                 files = {f.name: f.getvalue() for f in data}
-                intake.check(len(data) == len(files) == 3, "Chọn đủ ba tệp Project 1 khác nhau.")
+                intake.check(
+                    len(data) == len(files) == 3,
+                    "Chọn đủ manifest.json, events.json và alerts.json, mỗi tệp một lần.",
+                )
                 if extra:
                     files["enriched_alerts.json"] = extra.getvalue()
                 _, events, aa, e = intake.validate(files)
@@ -137,7 +140,7 @@ def imports(db):
                     ("Cảnh báo", len(aa)),
                     ("Đã bổ sung", e["count"] if e else 0),
                 )
-                st.success("Đã khớp bằng chứng.")
+                st.success("Đã kiểm tra các tệp.")
                 if st.button("Nhập và mở hàng đợi", type="primary"):
                     S.run = intake.ingest(db, files)
                     S.cid = None

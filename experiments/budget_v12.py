@@ -1,4 +1,4 @@
-"""Retrospective ranking diagnostic, independent of production thresholds."""
+"""Compare the top-ranked windows on machines absent from training."""
 
 import numpy as np
 import pandas as pd
