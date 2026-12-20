@@ -1,0 +1,12 @@
+{
+  "label_rows": 411,
+  "unmatched": 2,
+  "deduplicated": 385,
+  "sessions": 183,
+  "checked": 625,
+  "windows": 23165650,
+  "positives": 180,
+  "days": 18,
+  "policies": 7,
+  "model": "cec2f3ea09d95a63b1475beb487bbf150d20f5d57d4faf6be6fd650b0ed7b36f"
+}

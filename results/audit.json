@@ -1,0 +1,20 @@
+{
+  "days_verified": 22,
+  "tree_checks": 82,
+  "daily_limit": 14,
+  "budget": {
+    "rules": {
+      "reviewed": 252,
+      "hits": 0
+    },
+    "ml": {
+      "reviewed": 252,
+      "hits": 0
+    },
+    "hybrid": {
+      "reviewed": 252,
+      "hits": 0
+    }
+  },
+  "model": "7711be93df75a3f749694622ea8a9ffb5200de052ae82827ce148f677ab091b7"
+}

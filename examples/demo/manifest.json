@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "run_id": "portfolio-release-demo",
+  "state": "complete",
+  "created_at": "2026-12-13T14:24:48.771206Z",
+  "sources": [
+    {
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "file_name": "demo-events.json",
+      "sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "synthetic": true
+    }
+  ],
+  "synthetic": true,
+  "event_count": 8,
+  "alert_count": 5,
+  "rule_ids": [
+    "2094883a-4e48-43ad-b5d9-9a867391d59d",
+    "2ca59da4-c14c-4306-aa74-df7b438cfa37",
+    "6203af57-2069-42ad-802f-b718b6f7abf5",
+    "71ce3d7f-3862-42a2-b2f2-0ff10319b2db",
+    "efb7ec52-b5c3-4c2d-8bb4-4b748d413285"
+  ],
+  "mapping_sha256": "eefbc123634028bfd67ef20d878aac3eb3d762c2ed93f490604d19b507c84ca7",
+  "rule_sha256": {
+    "01_security_log_clear_attributed.yml": "147017b7167ba77a4dfdcb8f104ec0bfdae5d3f76da46825ef234dcf5dac0e78",
+    "02_hidden_system_tasklist.yml": "fe5ccb0854b88c9f1c4d6e6c62693f7df68dc906f1d8c9180e8b3bbe0e953281",
+    "03_user_account_dollar_suffix.yml": "e28707260772fd9bba759ef563ee4f483e7ca6ff724011e76e2ff5d38d14a64f",
+    "04_powershell_minidump_reference.yml": "045fedd60d6b1d5445b80588de9247bb7c9594c869df82a288b151caab4868e5",
+    "05_powershell_execution_policy_registry.yml": "7bbdc83f877d87051259de623eadd3ba94b2e94d2d7d73fd6a9a505b8f742449"
+  },
+  "tool": {
+    "name": "Chainsaw",
+    "sha256": "897fa1e8f71bd2de70326f526b2f9c7945c7ac77ff8f71a9aebb32534eceaa09",
+    "version_output": "chainsaw 2.18.1"
+  },
+  "artifacts": {
+    "events.json": "b758912c44a6bf3c2cffd9288485046720c71d045cbc7348dffce16bdc855411",
+    "alerts.json": "09afcd41d4594e459aac30588a9d176d0709a56a59d7cbcd5659d4b349b26bc6",
+    "timeline.csv": "5718a2407a721cb11d2a5d23a39b3370d532806afbcc9d959ffc867ec9481375",
+    "alerts.csv": "c54c0a755f07d473f5bacd4cfb1340d0c2ee57e90346fe17cf8793bd546e75c2",
+    "evidence.sqlite": "995d3a9246ceb433f2a5788066a01992528e0847a7c3e6ce616c0f26ecbc1d30",
+    "chainsaw-hunt.json": "dea4b2031ddeb89d754102710a623d3e0ff7e6fe521f5226f659f5f6a58716ae"
+  }
+}

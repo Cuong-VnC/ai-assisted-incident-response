@@ -1,0 +1,34 @@
+{
+  "by_machine": {
+    "17693": {
+      "positive_in_train": true,
+      "n": 163,
+      "old": 1,
+      "new": 79
+    },
+    "19932": {
+      "positive_in_train": true,
+      "n": 13,
+      "old": 4,
+      "new": 0
+    },
+    "22409": {
+      "positive_in_train": false,
+      "n": 4,
+      "old": 0,
+      "new": 0
+    }
+  },
+  "model": "3fe23812ef6080364795e544fa7278a1fcaba4642e99093f506e7c9752125694",
+  "tree_checks": 640,
+  "days": 22,
+  "n_positive": 180,
+  "unique_basic": 92,
+  "unique_context": 179,
+  "same_as_background": 155,
+  "same_at_least_1000": 115,
+  "remote_positive": 180,
+  "remote_background": 6185799,
+  "new_target_positive": 103,
+  "new_target_background": 17647
+}

@@ -1,0 +1,11 @@
+{
+  "n": 180,
+  "zero_fail": 119,
+  "under_10": 180,
+  "under_3": 172,
+  "fewer5": 140,
+  "hosts": 3,
+  "top_host": 163,
+  "found_hosts": 2,
+  "found_no_errors": 3
+}

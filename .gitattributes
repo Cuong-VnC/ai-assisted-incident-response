@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.npz binary
+*.png binary
+examples/demo/*.json -text
+results/**/*.json -text
+results/*.json -text
+protocol*.md -text
+docs/protocol*.md -text

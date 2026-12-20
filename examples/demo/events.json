@@ -1,0 +1,414 @@
+{
+  "schema_version": "1.0",
+  "events": [
+    {
+      "evidence_id": "ev-575eb0926f47b286b4c75938",
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "source_sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "source_file": "demo-events.json",
+      "timestamp": "2026-01-12T09:00:01.1234567Z",
+      "host": "LAB-WIN01.example.invalid",
+      "channel": "Security",
+      "provider": "Microsoft-Windows-Eventlog",
+      "event_id": 1102,
+      "record_id": 1,
+      "user": "LAB\\analyst",
+      "user_sid": "S-1-5-21-100-200-300-1001",
+      "logon_id": "0x1234",
+      "synthetic": true,
+      "data": {},
+      "raw": {
+        "Event": {
+          "System": {
+            "Provider_attributes": {
+              "Name": "Microsoft-Windows-Eventlog"
+            },
+            "EventID": 1102,
+            "EventRecordID": 1,
+            "Computer": "LAB-WIN01.example.invalid",
+            "Channel": "Security",
+            "TimeCreated_attributes": {
+              "SystemTime": "2026-01-12T09:00:01.1234567Z"
+            }
+          },
+          "UserData": {
+            "LogFileCleared": {
+              "SubjectUserName": "analyst",
+              "SubjectDomainName": "LAB",
+              "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+              "SubjectLogonId": "0x1234"
+            }
+          }
+        },
+        "lab_metadata": {
+          "synthetic": true,
+          "source": "Original inert demonstration fixture"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-e6c5c37a7d865c77840a36a0",
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "source_sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "source_file": "demo-events.json",
+      "timestamp": "2026-01-12T09:00:02.1234567Z",
+      "host": "LAB-WIN01.example.invalid",
+      "channel": "Security",
+      "provider": "Microsoft-Windows-Security-Auditing",
+      "event_id": 4698,
+      "record_id": 2,
+      "user": "LAB\\analyst",
+      "user_sid": "S-1-5-21-100-200-300-1001",
+      "logon_id": "0x1234",
+      "synthetic": true,
+      "data": {
+        "SubjectUserName": "analyst",
+        "SubjectDomainName": "LAB",
+        "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+        "SubjectLogonId": "0x1234",
+        "TaskName": "\\LAB_Demo_Inventory",
+        "TaskContent": "<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Principals><Principal><UserId>S-1-5-18</UserId></Principal></Principals><Settings><Hidden>true</Hidden></Settings><Actions><Exec><Command>cmd.exe</Command><Arguments>tasklist</Arguments></Exec></Actions></Task>"
+      },
+      "raw": {
+        "Event": {
+          "System": {
+            "Provider_attributes": {
+              "Name": "Microsoft-Windows-Security-Auditing"
+            },
+            "EventID": 4698,
+            "EventRecordID": 2,
+            "Computer": "LAB-WIN01.example.invalid",
+            "Channel": "Security",
+            "TimeCreated_attributes": {
+              "SystemTime": "2026-01-12T09:00:02.1234567Z"
+            }
+          },
+          "EventData": {
+            "SubjectUserName": "analyst",
+            "SubjectDomainName": "LAB",
+            "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+            "SubjectLogonId": "0x1234",
+            "TaskName": "\\LAB_Demo_Inventory",
+            "TaskContent": "<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Principals><Principal><UserId>S-1-5-18</UserId></Principal></Principals><Settings><Hidden>true</Hidden></Settings><Actions><Exec><Command>cmd.exe</Command><Arguments>tasklist</Arguments></Exec></Actions></Task>"
+          }
+        },
+        "lab_metadata": {
+          "synthetic": true,
+          "source": "Original inert demonstration fixture"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-dabc2dc5f7dd9b5dce1f7d1b",
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "source_sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "source_file": "demo-events.json",
+      "timestamp": "2026-01-12T09:00:03.1234567Z",
+      "host": "LAB-WIN01.example.invalid",
+      "channel": "Security",
+      "provider": "Microsoft-Windows-Security-Auditing",
+      "event_id": 4699,
+      "record_id": 3,
+      "user": "LAB\\analyst",
+      "user_sid": "S-1-5-21-100-200-300-1001",
+      "logon_id": "0x1234",
+      "synthetic": true,
+      "data": {
+        "SubjectUserName": "analyst",
+        "SubjectDomainName": "LAB",
+        "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+        "SubjectLogonId": "0x1234",
+        "TaskName": "\\LAB_Demo_Inventory",
+        "TaskContent": "<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Principals><Principal><UserId>S-1-5-18</UserId></Principal></Principals><Settings><Hidden>true</Hidden></Settings><Actions><Exec><Command>cmd.exe</Command><Arguments>tasklist</Arguments></Exec></Actions></Task>"
+      },
+      "raw": {
+        "Event": {
+          "System": {
+            "Provider_attributes": {
+              "Name": "Microsoft-Windows-Security-Auditing"
+            },
+            "EventID": 4699,
+            "EventRecordID": 3,
+            "Computer": "LAB-WIN01.example.invalid",
+            "Channel": "Security",
+            "TimeCreated_attributes": {
+              "SystemTime": "2026-01-12T09:00:03.1234567Z"
+            }
+          },
+          "EventData": {
+            "SubjectUserName": "analyst",
+            "SubjectDomainName": "LAB",
+            "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+            "SubjectLogonId": "0x1234",
+            "TaskName": "\\LAB_Demo_Inventory",
+            "TaskContent": "<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Principals><Principal><UserId>S-1-5-18</UserId></Principal></Principals><Settings><Hidden>true</Hidden></Settings><Actions><Exec><Command>cmd.exe</Command><Arguments>tasklist</Arguments></Exec></Actions></Task>"
+          }
+        },
+        "lab_metadata": {
+          "synthetic": true,
+          "source": "Original inert demonstration fixture"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-b7a147f34ba9c00d9f58796d",
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "source_sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "source_file": "demo-events.json",
+      "timestamp": "2026-01-12T09:00:04.1234567Z",
+      "host": "LAB-WIN01.example.invalid",
+      "channel": "Security",
+      "provider": "Microsoft-Windows-Security-Auditing",
+      "event_id": 4720,
+      "record_id": 4,
+      "user": "LAB\\analyst",
+      "user_sid": "S-1-5-21-100-200-300-1001",
+      "logon_id": "0x1234",
+      "synthetic": true,
+      "data": {
+        "SubjectUserName": "analyst",
+        "SubjectDomainName": "LAB",
+        "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+        "SubjectLogonId": "0x1234",
+        "SamAccountName": "service$",
+        "TargetUserName": "service$",
+        "PrimaryGroupId": "513"
+      },
+      "raw": {
+        "Event": {
+          "System": {
+            "Provider_attributes": {
+              "Name": "Microsoft-Windows-Security-Auditing"
+            },
+            "EventID": 4720,
+            "EventRecordID": 4,
+            "Computer": "LAB-WIN01.example.invalid",
+            "Channel": "Security",
+            "TimeCreated_attributes": {
+              "SystemTime": "2026-01-12T09:00:04.1234567Z"
+            }
+          },
+          "EventData": {
+            "SubjectUserName": "analyst",
+            "SubjectDomainName": "LAB",
+            "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+            "SubjectLogonId": "0x1234",
+            "SamAccountName": "service$",
+            "TargetUserName": "service$",
+            "PrimaryGroupId": "513"
+          }
+        },
+        "lab_metadata": {
+          "synthetic": true,
+          "source": "Original inert demonstration fixture"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-f6c52b94c07b6a886092b496",
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "source_sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "source_file": "demo-events.json",
+      "timestamp": "2026-01-12T09:00:05.1234567Z",
+      "host": "LAB-WIN01.example.invalid",
+      "channel": "Microsoft-Windows-PowerShell/Operational",
+      "provider": "Microsoft-Windows-PowerShell",
+      "event_id": 4104,
+      "record_id": 5,
+      "user": "LAB\\analyst",
+      "user_sid": "S-1-5-21-100-200-300-1001",
+      "logon_id": "0x1234",
+      "synthetic": true,
+      "data": {
+        "SubjectUserName": "analyst",
+        "SubjectDomainName": "LAB",
+        "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+        "SubjectLogonId": "0x1234",
+        "ScriptBlockText": "Inert training observation: MiniDumpWriteDump and lsass references. No executable script.",
+        "SourceAddress": "198.51.100.10"
+      },
+      "raw": {
+        "Event": {
+          "System": {
+            "Provider_attributes": {
+              "Name": "Microsoft-Windows-PowerShell"
+            },
+            "EventID": 4104,
+            "EventRecordID": 5,
+            "Computer": "LAB-WIN01.example.invalid",
+            "Channel": "Microsoft-Windows-PowerShell/Operational",
+            "TimeCreated_attributes": {
+              "SystemTime": "2026-01-12T09:00:05.1234567Z"
+            }
+          },
+          "EventData": {
+            "SubjectUserName": "analyst",
+            "SubjectDomainName": "LAB",
+            "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+            "SubjectLogonId": "0x1234",
+            "ScriptBlockText": "Inert training observation: MiniDumpWriteDump and lsass references. No executable script.",
+            "SourceAddress": "198.51.100.10"
+          }
+        },
+        "lab_metadata": {
+          "synthetic": true,
+          "source": "Original inert demonstration fixture"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-918ea7ada63616154922ab44",
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "source_sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "source_file": "demo-events.json",
+      "timestamp": "2026-01-12T09:00:06.1234567Z",
+      "host": "LAB-WIN01.example.invalid",
+      "channel": "Microsoft-Windows-Sysmon/Operational",
+      "provider": "Microsoft-Windows-Sysmon",
+      "event_id": 13,
+      "record_id": 6,
+      "user": null,
+      "user_sid": null,
+      "logon_id": null,
+      "synthetic": true,
+      "data": {
+        "EventType": "SetValue",
+        "TargetObject": "HKLM\\SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell\\ExecutionPolicy",
+        "Details": "Unrestricted",
+        "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+      },
+      "raw": {
+        "Event": {
+          "System": {
+            "Provider_attributes": {
+              "Name": "Microsoft-Windows-Sysmon"
+            },
+            "EventID": 13,
+            "EventRecordID": 6,
+            "Computer": "LAB-WIN01.example.invalid",
+            "Channel": "Microsoft-Windows-Sysmon/Operational",
+            "TimeCreated_attributes": {
+              "SystemTime": "2026-01-12T09:00:06.1234567Z"
+            }
+          },
+          "EventData": {
+            "EventType": "SetValue",
+            "TargetObject": "HKLM\\SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell\\ExecutionPolicy",
+            "Details": "Unrestricted",
+            "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+          }
+        },
+        "lab_metadata": {
+          "synthetic": true,
+          "source": "Original inert demonstration fixture"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-2161ffc6e15b7e6d1e38556d",
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "source_sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "source_file": "demo-events.json",
+      "timestamp": "2026-01-12T09:00:07.1234567Z",
+      "host": "LAB-WIN01.example.invalid",
+      "channel": "Security",
+      "provider": "Microsoft-Windows-Security-Auditing",
+      "event_id": 4698,
+      "record_id": 7,
+      "user": "LAB\\analyst",
+      "user_sid": "S-1-5-21-100-200-300-1001",
+      "logon_id": "0x1234",
+      "synthetic": true,
+      "data": {
+        "SubjectUserName": "analyst",
+        "SubjectDomainName": "LAB",
+        "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+        "SubjectLogonId": "0x1234",
+        "TaskName": "\\LAB_Authorized_Visible",
+        "TaskContent": "<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Principals><Principal><UserId>S-1-5-18</UserId></Principal></Principals><Settings><Hidden>false</Hidden></Settings><Actions><Exec><Command>cmd.exe</Command><Arguments>tasklist</Arguments></Exec></Actions></Task>"
+      },
+      "raw": {
+        "Event": {
+          "System": {
+            "Provider_attributes": {
+              "Name": "Microsoft-Windows-Security-Auditing"
+            },
+            "EventID": 4698,
+            "EventRecordID": 7,
+            "Computer": "LAB-WIN01.example.invalid",
+            "Channel": "Security",
+            "TimeCreated_attributes": {
+              "SystemTime": "2026-01-12T09:00:07.1234567Z"
+            }
+          },
+          "EventData": {
+            "SubjectUserName": "analyst",
+            "SubjectDomainName": "LAB",
+            "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+            "SubjectLogonId": "0x1234",
+            "TaskName": "\\LAB_Authorized_Visible",
+            "TaskContent": "<Task xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Principals><Principal><UserId>S-1-5-18</UserId></Principal></Principals><Settings><Hidden>false</Hidden></Settings><Actions><Exec><Command>cmd.exe</Command><Arguments>tasklist</Arguments></Exec></Actions></Task>"
+          }
+        },
+        "lab_metadata": {
+          "synthetic": true,
+          "source": "Original inert demonstration fixture"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-66371af295a935a83f6e70df",
+      "source_id": "src-cec3f67de6320649c32259e6",
+      "source_sha256": "cec3f67de6320649c32259e6ecdde2948539393c8c14a00891fa5ac3d07ca98d",
+      "source_file": "demo-events.json",
+      "timestamp": "2026-01-12T09:00:08.1234567Z",
+      "host": "LAB-WIN01.example.invalid",
+      "channel": "Security",
+      "provider": "Microsoft-Windows-Security-Auditing",
+      "event_id": 4720,
+      "record_id": 8,
+      "user": "LAB\\analyst",
+      "user_sid": "S-1-5-21-100-200-300-1001",
+      "logon_id": "0x1234",
+      "synthetic": true,
+      "data": {
+        "SubjectUserName": "analyst",
+        "SubjectDomainName": "LAB",
+        "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+        "SubjectLogonId": "0x1234",
+        "SamAccountName": "ordinary_user",
+        "TargetUserName": "ordinary_user",
+        "PrimaryGroupId": "513"
+      },
+      "raw": {
+        "Event": {
+          "System": {
+            "Provider_attributes": {
+              "Name": "Microsoft-Windows-Security-Auditing"
+            },
+            "EventID": 4720,
+            "EventRecordID": 8,
+            "Computer": "LAB-WIN01.example.invalid",
+            "Channel": "Security",
+            "TimeCreated_attributes": {
+              "SystemTime": "2026-01-12T09:00:08.1234567Z"
+            }
+          },
+          "EventData": {
+            "SubjectUserName": "analyst",
+            "SubjectDomainName": "LAB",
+            "SubjectUserSid": "S-1-5-21-100-200-300-1001",
+            "SubjectLogonId": "0x1234",
+            "SamAccountName": "ordinary_user",
+            "TargetUserName": "ordinary_user",
+            "PrimaryGroupId": "513"
+          }
+        },
+        "lab_metadata": {
+          "synthetic": true,
+          "source": "Original inert demonstration fixture"
+        }
+      }
+    }
+  ]
+}
